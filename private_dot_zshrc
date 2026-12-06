@@ -144,9 +144,9 @@ alias aws-learn="aws --endpoint-url=http://127.0.0.1:4566"
 eval "$(zoxide init zsh)"
 
 # pnpm
-export PNPM_HOME="/home/phong/.local/share/pnpm/bin"
+export PNPM_HOME='/home/phong/.local/share/pnpm/bin'
 case ":$PATH:" in
-  *":$PNPM_HOME/bin:"*) ;;
+  ":$PNPM_HOME/bin:"*) ;;
   *) export PATH="$PNPM_HOME/bin:$PATH" ;;
 esac
 # pnpm end
