@@ -23,7 +23,9 @@
 **/.github/workflows/**
 **/.gitlab/**
 
-# Yazi generated/plugin files
+# Yazi is managed by `ya pkg`; ignore the whole plugins directory so upgrades
+# don't conflict with chezmoi-managed copies.
+.config/yazi/plugins/**
 .config/yazi/package.toml
 .config/yazi/plugins/mediainfo.yazi/audio-old.lua
 .config/yazi/plugins/mediainfo.yazi/audio-stable.lua
