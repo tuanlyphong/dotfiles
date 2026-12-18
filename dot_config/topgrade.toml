@@ -29,6 +29,8 @@
 
 # Disable specific steps - same options as the command line flag
 # disable = ["system", "emacs"]
+# Docker daemon is disabled on this system, so skip the containers step
+disable = ["containers"]
 
 # Run these steps before all others
 # first = ["chezmoi"]
