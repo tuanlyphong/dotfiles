@@ -188,3 +188,10 @@ export PATH="$HOME/development/flutter/bin:$PATH"
 
 # Added by Antigravity CLI installer
 export PATH="/home/phong/.local/bin:$PATH"
+
+################
+# CONTEXT7 MCP #
+################
+# API key for OpenCode's "context7" MCP server (referenced via {env:CONTEXT7_API_KEY}).
+# Put your key between the quotes, then run: source ~/.zshrc && opencode service restart
+export CONTEXT7_API_KEY="ctx7sk-4326d560-27e3-4d75-a44d-e25221b1d13a"
