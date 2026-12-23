@@ -4,6 +4,9 @@ return {
 		"nvim-mini/mini.bracketed",
 		event = "BufReadPost",
 		opts = {
+			buffer = { suffix = "" },
+			comment = { suffix = "" },
+			diagnostic = { suffix = "" },
 			file = { suffix = "" },
 			window = { suffix = "" },
 			quickfix = { suffix = "" },

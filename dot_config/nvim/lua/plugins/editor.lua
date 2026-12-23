@@ -1,21 +1,27 @@
 return {
 	{ "folke/flash.nvim", enabled = false },
+	{ "stevearc/dressing.nvim", enabled = false },
+	{
+		"folke/snacks.nvim",
+		opts = { picker = { enabled = true } },
+		keys = {
+			{ "<leader>fp", "<cmd>lua Snacks.picker.projects()<cr>", desc = "Projects" },
+		},
+	},
 
 	{
 		"nvim-mini/mini.hipatterns",
 		opts = {
 			highlighters = {
 				hsl_color = {
-					pattern = "hsl%(%d+,? %d+%%?,? %d+%%?%)",
+					pattern = "hsla?%([%d.,%% /]+%)",
 					group = function(_, match)
-						local utils = require("solarized-osaka.hsl")
-						--- @type string, string, string
-						local nh, ns, nl = match:match("hsl%((%d+),? (%d+)%%?,? (%d+)%%?%)")
-						--- @type number?, number?, number?
-						local h, s, l = tonumber(nh), tonumber(ns), tonumber(nl)
-						--- @type string
-						local hex_color = utils.hslToHex(h, s, l)
-						return MiniHipatterns.compute_hex_color_group(hex_color, "bg")
+						local h, s, l = match:match("%(([%d.]+)[, ]+([%d.]+)%%?[, ]+([%d.]+)")
+						h, s, l = tonumber(h), tonumber(s), tonumber(l)
+						if h and s and l and h <= 360 and s <= 100 and l <= 100 then
+							local hex = require("solarized-osaka.hsl").hslToHex(h, s, l)
+							return MiniHipatterns.compute_hex_color_group(hex, "bg")
+						end
 					end,
 				},
 			},
@@ -23,110 +29,34 @@ return {
 	},
 
 	{
-		"dinhhuy258/git.nvim",
-		event = "BufReadPre",
-		opts = {
-			keymaps = {
-				-- Open blame window
-				blame = "<Leader>gb",
-				-- Open file/folder in git repository
-				browse = "<Leader>go",
-			},
-		},
-	},
-
-	{
-		"telescope.nvim",
-		dependencies = {
-			{
-				"nvim-telescope/telescope-fzf-native.nvim",
-				build = "make",
-			},
-			"nvim-telescope/telescope-file-browser.nvim",
-		},
+		"nvim-telescope/telescope.nvim",
+		dependencies = { "nvim-telescope/telescope-file-browser.nvim" },
 		keys = {
 			{
 				"<leader>fP",
 				function()
-					require("telescope.builtin").find_files({
-						cwd = require("lazy.core.config").options.root,
-					})
+					require("telescope.builtin").find_files({ cwd = require("lazy.core.config").options.root })
 				end,
 				desc = "Find Plugin File",
 			},
-			{
-				";f",
-				function()
-					local builtin = require("telescope.builtin")
-					builtin.find_files({
-						no_ignore = false,
-						hidden = true,
-					})
-				end,
-				desc = "Lists files in your current working directory, respects .gitignore",
-			},
+			{ ";f", "<cmd>Telescope find_files<cr>", desc = "Find Files (cwd)" },
 			{
 				";r",
 				function()
-					local builtin = require("telescope.builtin")
-					builtin.live_grep({
-						additional_args = { "--hidden" },
-					})
+					require("telescope.builtin").live_grep({ additional_args = { "--hidden", "-g", "!.git" } })
 				end,
-				desc = "Search for a string in your current working directory and get results live as you type, respects .gitignore",
+				desc = "Grep Including Hidden Files (cwd)",
 			},
-			{
-				"\\\\",
-				function()
-					local builtin = require("telescope.builtin")
-					builtin.buffers()
-				end,
-				desc = "Lists open buffers",
-			},
-			{
-				";t",
-				function()
-					local builtin = require("telescope.builtin")
-					builtin.help_tags()
-				end,
-				desc = "Lists available help tags and opens a new window with the relevant help info on <cr>",
-			},
-			{
-				";;",
-				function()
-					local builtin = require("telescope.builtin")
-					builtin.resume()
-				end,
-				desc = "Resume the previous telescope picker",
-			},
-			{
-				";e",
-				function()
-					local builtin = require("telescope.builtin")
-					builtin.diagnostics()
-				end,
-				desc = "Lists Diagnostics for all open buffers or a specific buffer",
-			},
-			{
-				";s",
-				function()
-					local builtin = require("telescope.builtin")
-					builtin.treesitter()
-				end,
-				desc = "Lists Function names, variables, from Treesitter",
-			},
+			{ "\\\\", "<cmd>Telescope buffers<cr>", desc = "Buffers" },
+			{ ";t", "<cmd>Telescope help_tags<cr>", desc = "Help Tags" },
+			{ ";;", "<cmd>Telescope resume<cr>", desc = "Resume Telescope" },
+			{ ";e", "<cmd>Telescope diagnostics<cr>", desc = "Diagnostics" },
+			{ ";s", "<cmd>Telescope treesitter<cr>", desc = "Tree-sitter Symbols" },
 			{
 				"sf",
 				function()
-					local telescope = require("telescope")
-
-					local function telescope_buffer_dir()
-						return vim.fn.expand("%:p:h")
-					end
-
-					telescope.extensions.file_browser.file_browser({
-						path = "%:p:h",
-						cwd = telescope_buffer_dir(),
+					require("telescope").extensions.file_browser.file_browser({
+						cwd = vim.fn.expand("%:p:h"),
 						respect_gitignore = false,
 						hidden = true,
 						grouped = true,
@@ -135,66 +65,56 @@ return {
 						layout_config = { height = 40 },
 					})
 				end,
-				desc = "Open File Browser with the path of the current buffer",
+				desc = "Browse Current File's Directory",
 			},
 		},
-		config = function(_, opts)
-			local telescope = require("telescope")
-			local actions = require("telescope.actions")
-			local fb_actions = require("telescope").extensions.file_browser.actions
-
-			opts.defaults = vim.tbl_deep_extend("force", opts.defaults, {
+		opts = {
+			defaults = {
 				wrap_results = true,
 				layout_strategy = "horizontal",
 				layout_config = { prompt_position = "top" },
 				sorting_strategy = "ascending",
 				winblend = 0,
-				mappings = {
-					n = {},
-				},
-			})
-			opts.pickers = {
+			},
+			pickers = {
 				diagnostics = {
 					theme = "ivy",
 					initial_mode = "normal",
-					layout_config = {
-						preview_cutoff = 9999,
+					layout_config = { preview_cutoff = 9999 },
+				},
+			},
+		},
+		config = function(_, opts)
+			local actions = require("telescope.actions")
+			local browser = require("telescope._extensions.file_browser.actions")
+			local function move_ten(action)
+				return function(buf)
+					for _ = 1, 10 do
+						action(buf)
+					end
+				end
+			end
+
+			opts.extensions = opts.extensions or {}
+			opts.extensions.file_browser = {
+				theme = "dropdown",
+				mappings = {
+					n = {
+						N = browser.create,
+						h = browser.goto_parent_dir,
+						["/"] = function()
+							vim.cmd.startinsert()
+						end,
+						["<C-u>"] = move_ten(actions.move_selection_previous),
+						["<C-d>"] = move_ten(actions.move_selection_next),
+						["<PageUp>"] = actions.preview_scrolling_up,
+						["<PageDown>"] = actions.preview_scrolling_down,
 					},
 				},
 			}
-			opts.extensions = {
-				file_browser = {
-					theme = "dropdown",
-					-- disables netrw and use telescope-file-browser in its place
-					hijack_netrw = true,
-					mappings = {
-						-- your custom insert mode mappings
-						["n"] = {
-							-- your custom normal mode mappings
-							["N"] = fb_actions.create,
-							["h"] = fb_actions.goto_parent_dir,
-							["/"] = function()
-								vim.cmd("startinsert")
-							end,
-							["<C-u>"] = function(prompt_bufnr)
-								for i = 1, 10 do
-									actions.move_selection_previous(prompt_bufnr)
-								end
-							end,
-							["<C-d>"] = function(prompt_bufnr)
-								for i = 1, 10 do
-									actions.move_selection_next(prompt_bufnr)
-								end
-							end,
-							["<PageUp>"] = actions.preview_scrolling_up,
-							["<PageDown>"] = actions.preview_scrolling_down,
-						},
-					},
-				},
-			}
+			local telescope = require("telescope")
 			telescope.setup(opts)
-			require("telescope").load_extension("fzf")
-			require("telescope").load_extension("file_browser")
+			telescope.load_extension("file_browser")
 		end,
 	},
 }

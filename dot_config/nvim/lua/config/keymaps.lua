@@ -1,18 +1,13 @@
 local keymap = vim.keymap
-local opts = { noremap = true, silent = true }
+local opts = { silent = true }
+
 -- Do things without affecting the registers
 keymap.set("n", "x", '"_x')
-keymap.set("n", "<Leader>p", '"0p')
+keymap.set({ "n", "v" }, "<Leader>p", '"0p')
 keymap.set("n", "<Leader>P", '"0P')
-keymap.set("v", "<Leader>p", '"0p')
-keymap.set("n", "<Leader>c", '"_c')
-keymap.set("n", "<Leader>C", '"_C')
-keymap.set("v", "<Leader>c", '"_c')
-keymap.set("v", "<Leader>C", '"_C')
-keymap.set("n", "<Leader>d", '"_d')
-keymap.set("n", "<Leader>D", '"_D')
-keymap.set("v", "<Leader>d", '"_d')
-keymap.set("v", "<Leader>D", '"_D')
+for _, key in ipairs({ "c", "C", "d", "D" }) do
+	keymap.set({ "n", "v" }, "<Leader>" .. key, '"_' .. key)
+end
 
 -- Increment/decrement
 keymap.set("n", "+", "<C-a>")
@@ -25,24 +20,15 @@ keymap.set("n", "<C-a>", "gg<S-v>G")
 keymap.set("n", "<Leader>o", "o<Esc>^Da", opts)
 keymap.set("n", "<Leader>O", "O<Esc>^Da", opts)
 
--- Jumplist
-keymap.set("n", "<C-m>", "<C-i>", opts)
-
 -- Resize window
 keymap.set("n", "<C-w><left>", "<C-w><")
 keymap.set("n", "<C-w><right>", "<C-w>>")
 keymap.set("n", "<C-w><up>", "<C-w>+")
 keymap.set("n", "<C-w><down>", "<C-w>-")
 
--- Diagnostics
-keymap.set("n", "<C-j>", function()
-	vim.diagnostic.jump({ count = 1, float = true })
-end, opts)
-
 keymap.set("n", "<leader>r", function()
 	require("craftzdog.hsl").replaceHexWithHSL()
-end)
+end, { desc = "Convert hex colors on line to HSL" })
 
-keymap.set("n", "<leader>i", function()
-	require("craftzdog.lsp").toggleInlayHints()
-end)
+Snacks.toggle.inlay_hints():map("<leader>i")
+Snacks.toggle.zen():map("<leader>z")
