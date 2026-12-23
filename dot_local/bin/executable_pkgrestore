@@ -1,26 +1,19 @@
 #!/bin/bash
-# pkgrestore - reinstall packages from a saved list
+# pkgrestore - reinstall packages from the chezmoi-managed list
 # Usage: pkgrestore
+set -e
 
-BACKUP_DIR="${PKGBACKUP_DIR:-$HOME/.pkgbackup}"
-INPUT="$BACKUP_DIR/pkglist.txt"
-AUR_INPUT="$BACKUP_DIR/pkglist-aur.txt"
+INPUT="$HOME/.pkglist"
 
 if [ ! -f "$INPUT" ]; then
-  echo "✗ Package list not found: $INPUT"
-  echo "  Clone your backup repo first: git clone https://github.com/YOUR_USERNAME/pkglist.git ~/.pkgbackup"
+  echo "✗ Package list not found: $INPUT (run chezmoi apply first)"
+  exit 1
+fi
+if ! command -v yay >/dev/null 2>&1; then
+  echo "✗ yay not found — install an AUR helper first (bootstrap does this)"
   exit 1
 fi
 
-COUNT=$(wc -l < "$INPUT")
-echo "→ Restoring $COUNT packages from $INPUT..."
-sudo pacman -S --needed - < "$INPUT"
-
-if [ -f "$AUR_INPUT" ]; then
-  AUR_COUNT=$(wc -l < "$AUR_INPUT")
-  echo ""
-  echo "→ Found $AUR_COUNT AUR packages in $AUR_INPUT"
-  echo "  Reinstall with: yay -S --needed - < $AUR_INPUT"
-fi
-
+echo "→ Restoring $(wc -l < "$INPUT") packages from $INPUT..."
+yay -S --needed --noconfirm - < "$INPUT"
 echo "✓ Done."

@@ -1,26 +1,12 @@
 #!/bin/bash
-# pkgsave - snapshot explicitly installed packages and push to git
+# pkgsave - snapshot explicit packages and enabled systemd units into chezmoi, then push
 # Usage: pkgsave
+set -e
 
-BACKUP_DIR="${PKGBACKUP_DIR:-$HOME/.pkgbackup}"
-OUTPUT="$BACKUP_DIR/pkglist.txt"
-AUR_OUTPUT="$BACKUP_DIR/pkglist-aur.txt"
+pacman -Qqe > "$HOME/.pkglist"
+systemctl list-unit-files --type=service --type=socket --state=enabled --no-legend \
+  | awk '{print $1}' | grep -v '@\.' > "$HOME/.systemd-units.txt"
 
-# Save official + AUR packages separately
-pacman -Qqe > "$OUTPUT"
-pacman -Qqem > "$AUR_OUTPUT"
-
-COUNT=$(wc -l < "$OUTPUT")
-AUR_COUNT=$(wc -l < "$AUR_OUTPUT")
-echo "✓ Saved $COUNT packages ($AUR_COUNT AUR) to $BACKUP_DIR"
-
-# Push to git
-if [ -d "$BACKUP_DIR/.git" ]; then
-  cd "$BACKUP_DIR"
-  git add pkglist.txt pkglist-aur.txt
-  git commit -m "pkgsave: $(date '+%Y-%m-%d %H:%M')"
-  git push origin main
-  echo "✓ Pushed to git"
-else
-  echo "⚠ Git not set up in $BACKUP_DIR — run: cd $BACKUP_DIR && git init"
-fi
+chezmoi add "$HOME/.pkglist" "$HOME/.systemd-units.txt"
+echo "✓ Saved $(wc -l < "$HOME/.pkglist") packages, $(wc -l < "$HOME/.systemd-units.txt") systemd units"
+dotsave

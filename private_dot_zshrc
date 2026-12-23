@@ -59,7 +59,6 @@ setopt hist_ignore_all_dups
 setopt hist_save_no_dups
 setopt hist_ignore_dups
 setopt hist_find_no_dups
-eval $(luarocks path --bin)
 
 #############
 #  PLUGINS  #
@@ -96,7 +95,6 @@ export MANPAGER="sh -c 'col -bx | bat -l man -p'"
 export MANROFFOPT="-c"
 export CHEZMOI_MERGE_COMMAND="nvim -d"
 export CHEZMOI_EDIT_COMMAND="nvim"
-export CHEZMOI_MERGE_COMMAND="nvim -d"
 export CHEZMOI_DIFF_COMMAND="nvim -d"
 
 
@@ -123,7 +121,6 @@ alias ll='eza -alF --icons --color=always --group-directories-first'
 alias la='eza -a --icons --color=always --group-directories-first'
 alias l='eza -F --icons --color=always --group-directories-first'
 alias l.='eza -a | egrep "^\."'
-alias tmt="./.local/bin/timecanvas/TimeCanvas"
 alias zshc="nvim ~/.zshrc"
 alias jr="java"
 alias jc="javac"
@@ -164,34 +161,11 @@ export SDKMAN_DIR="$HOME/.sdkman"
 export NVM_DIR="$HOME/.nvm"
 [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
 [ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion
-# pnpm
-export PNPM_HOME="/home/phong/.local/share/pnpm/bin"
-case ":$PATH:" in
-  *":$PNPM_HOME:"*) ;;
-  *) export PATH="$PNPM_HOME:$PATH" ;;
-esac
-
-
-#############
-# GITHUB MCP #
-#############
-export GITHUB_PERSONAL_ACCESS_TOKEN="$(gh auth token)"
 
 # Hermes Agent command
 case ":$PATH:" in *":$HOME/.local/bin:"*) ;; *) export PATH="$HOME/.local/bin:$PATH" ;; esac
 
-eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv zsh)"
-export PATH="$PATH:/home/phong/development/flutter/bin"
-export PATH="$PATH:/home/phong/development/flutter/bin"
 export PATH="$HOME/development/flutter/bin:$PATH"
 
-
-# Added by Antigravity CLI installer
-export PATH="/home/phong/.local/bin:$PATH"
-
-################
-# CONTEXT7 MCP #
-################
-# API key for OpenCode's "context7" MCP server (referenced via {env:CONTEXT7_API_KEY}).
-# Put your key between the quotes, then run: source ~/.zshrc && opencode service restart
-export CONTEXT7_API_KEY="ctx7sk-4326d560-27e3-4d75-a44d-e25221b1d13a"
+# Context7 API key lives in ~/.config/opencode/secrets/context7.key
+# (referenced via {file:...} in ~/.config/opencode/opencode.json).
